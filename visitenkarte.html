@@ -2403,9 +2403,9 @@ $('own').onclick=()=>{history.replaceState(null,'',here);start();scrollTo(0,$('e
 function start(){const m=/^#k=([\w-]+)$/.exec(location.hash);viewing=false;
  if(m)try{s={d:clean(dec(m[1]))};viewing=true}catch{say('Dieser Link ist unvollständig. Bitte scanne den Code noch einmal.')}
  if(!viewing){s={d:{...demo}};let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o)s={d:clean(o.d)}}
- $('title').textContent=viewing?nm(T(s.d)):'Deine Visitenkarte im QR-Code';$('edit').hidden=$('intro').hidden=viewing;$('own').hidden=!viewing;$('pngcard').hidden=$('pngqr').hidden=viewing;$('vcf').hidden=false;
- // Werbung nur im Werkzeug, nie auf der gescannten Karte einer Person
- $('ad').hidden=viewing||!TEMU;if(TEMU)$('temu').href=TEMU;fill()}
+ $('title').textContent=viewing?nm(T(s.d)):'Deine Visitenkarte im QR-Code';$('edit').hidden=$('intro').hidden=viewing;$('own').hidden=!viewing;$('vcf').hidden=false;
+ // Gescannte Karte sieht gleich aus wie im Werkzeug (Werbung und alle Knöpfe)
+ $('ad').hidden=!TEMU;if(TEMU)$('temu').href=TEMU;fill()}
 addEventListener('hashchange',()=>start());
 start();zaehle(viewing?'scan':'aufruf');
 }</script></body></html>
