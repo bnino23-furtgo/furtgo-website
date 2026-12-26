@@ -27,14 +27,14 @@ footer{background:#16213e;text-align:center;padding:24px 16px;font-size:14px}foo
 #qr{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated}
 #top .row{margin-top:22px}#top .main{background:#fff;color:#14211f;border-color:#fff}#top #own{background:var(--accent);color:#14211f;border-color:#14211f}
 #intro{margin:-12px 0 24px;font-size:18px}
-#msg{min-height:24px;margin:12px 0 0}
+#msg{min-height:24px;margin:12px 0 0;overflow-wrap:anywhere}
 @media(max-width:520px){#card{grid-template-columns:minmax(0,1fr)}#qr{max-width:270px;margin:auto}}
 </style>
 <section id="top" class="band"><div class="in">
 <h1 id="title">Deine Visitenkarte im QR-Code</h1>
 <p id="intro">Gratis und ohne Anmeldung, für Fahrer und Fahrgäste. Angaben eintippen, Bild herunterladen, fertig.</p>
 <div id="card"><div><b id="name"></b><p id="job"></p><div id="lines"></div></div><canvas id="qr" role="img" aria-label="QR-Code mit den Kontaktdaten"></canvas><p id="by"><span>Erstellt mit <a href="https://furtgo.ch">furtgo.ch</a></span><span id="ad" hidden>Werbung: <a id="temu" target="_blank" rel="sponsored noopener noreferrer">Gutscheine bei Temu</a></span></p></div>
-<div class="row"><button id="vcf" class="main" hidden>Kontakt speichern</button><button id="pngcard">Karte als Bild</button><button id="pngqr">Nur QR-Code</button><button id="own" hidden>Eigene Karte erstellen</button></div>
+<div class="row"><button id="vcf" class="main" hidden>Kontakt speichern</button><button id="pngcard">Karte als Bild</button><button id="pngqr">Nur QR-Code</button><button id="copy">Link zur Karte kopieren</button><button id="own" hidden>Eigene Karte erstellen</button></div>
 <p id="msg" role="status"></p>
 </div></section>
 <style>
@@ -2399,6 +2399,7 @@ $('undo').onclick=()=>{s.d=old;$('undo').hidden=true;fill();store()};
 $('pngqr').onclick=()=>zaehle('qr')||png($('qr')).then(b=>save(file(' QR.png'),b));
 $('pngcard').onclick=async()=>{zaehle('bild');await document.fonts?.ready;save(file('.png'),await png(cardImg()))};
 $('vcf').onclick=async()=>{zaehle('kontakt');await save(file('.vcf'),new Blob([vcard(s.d)],{type:'text/vcard'}));if(viewing&&!$('msg').textContent)say('Öffne die Datei, falls das Handy den Kontakt nicht von selbst anzeigt. Möchtest du auch so eine Karte? Tippe auf «Eigene Karte erstellen».')};
+$('copy').onclick=async()=>{const l=payload();try{await navigator.clipboard.writeText(l);say('Link kopiert. Du kannst ihn verschicken oder als Lesezeichen speichern. Änderst du deine Angaben, kopiere ihn neu.')}catch{say('Kopieren geht hier nicht. Das ist der Link: '+l)}};
 $('own').onclick=()=>{history.replaceState(null,'',here);start();scrollTo(0,$('edit').offsetTop)};
 function start(){const m=/^#k=([\w-]+)$/.exec(location.hash);viewing=false;
  if(m)try{s={d:clean(dec(m[1]))};viewing=true}catch{say('Dieser Link ist unvollständig. Bitte scanne den Code noch einmal.')}
