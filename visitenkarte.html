@@ -23,7 +23,7 @@ footer{background:#16213e;text-align:center;padding:24px 16px;font-size:14px}foo
 #top :focus-visible{outline-color:currentColor}
 #card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:20px;align-items:center;background:#fff;color:#14211f;border-radius:12px;padding:clamp(18px,3vw,32px);max-width:680px;box-shadow:0 18px 40px #0005}
 #card b{display:block;font-size:clamp(23px,4vw,34px);line-height:1.08;font-weight:800;overflow-wrap:anywhere}
-#card p{margin:6px 0 0;overflow-wrap:anywhere}#lines{margin-top:18px}#card #by{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid #d5dcda;font-size:14px;color:#4d5c59}#by a{color:inherit;font-weight:600}#lines a{color:inherit}
+#card p{margin:6px 0 0;overflow-wrap:anywhere}#lines{margin-top:18px}#card #by{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid #d5dcda;font-size:14px;color:#4d5c59}#by{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px}#by a{color:inherit;font-weight:600}#lines a{color:inherit}
 #qr{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated}
 #top .row{margin-top:22px}#top .main{background:#fff;color:#14211f;border-color:#fff}
 #intro{margin:-12px 0 24px;font-size:18px}
@@ -33,7 +33,7 @@ footer{background:#16213e;text-align:center;padding:24px 16px;font-size:14px}foo
 <section id="top" class="band"><div class="in">
 <h1 id="title">Deine Visitenkarte im QR-Code</h1>
 <p id="intro">Gratis und ohne Anmeldung, für Fahrer und Fahrgäste. Angaben eintippen, Bild herunterladen, fertig.</p>
-<div id="card"><div><b id="name"></b><p id="job"></p><div id="lines"></div></div><canvas id="qr" role="img" aria-label="QR-Code mit den Kontaktdaten"></canvas><p id="by">Erstellt mit <a href="https://furtgo.ch">furtgo.ch</a></p></div>
+<div id="card"><div><b id="name"></b><p id="job"></p><div id="lines"></div></div><canvas id="qr" role="img" aria-label="QR-Code mit den Kontaktdaten"></canvas><p id="by"><span>Erstellt mit <a href="https://furtgo.ch">furtgo.ch</a></span><span id="ad" hidden>Werbung: <a id="temu" target="_blank" rel="sponsored noopener noreferrer">Gutscheine bei Temu</a></span></p></div>
 <div class="row"><button id="vcf" class="main" hidden>Kontakt speichern</button><button id="pngcard">Karte als Bild</button><button id="pngqr">Nur QR-Code</button><button id="own" hidden>Eigene Karte erstellen</button></div>
 <p id="msg" role="status"></p>
 </div></section>
@@ -55,7 +55,7 @@ fieldset{border:0;padding:0;margin:36px 0 0}legend{font-size:24px;font-weight:60
 <label class="opt"><input type="radio" name="mode" id="m-direct" value="direct"><span><strong>Kontakt direkt speichern</strong>Das Handy bietet an, den Kontakt zu sichern. Funktioniert ohne Website und ohne Internet.</span></label>
 <label class="opt"><input type="radio" name="mode" id="m-link" value="link"><span><strong>Karte im Browser öffnen</strong>Zeigt die Karte mit «Kontakt speichern» und «Eigene Karte erstellen». Der QR-Code führt auf furtgo.ch und braucht Internet.</span></label>
 <p id="hint" role="status"></p></fieldset>
-<p>Deine Angaben bleiben in diesem Browser und werden nicht an Furtgo übermittelt. Im QR-Code sind sie aber enthalten: Wer ihn scannt oder fotografiert, kann sie lesen. Nimm nur auf, was du weitergeben willst.</p>
+<p>Deine Angaben bleiben in diesem Browser und werden nicht an Furtgo übermittelt. Im QR-Code sind sie aber enthalten: Wer ihn scannt oder fotografiert, kann sie lesen. Nimm nur auf, was du weitergeben willst. Wir zählen nur, wie oft das Werkzeug benutzt wird, ohne deine Angaben.</p>
 </div></section>
 <footer><a href="/hilfe.html">Hilfe</a><a href="/legal.html#impressum">Impressum</a><a href="/legal.html#agb">AGB</a><a href="/legal.html#datenschutz">Datenschutz</a><p>&copy; 2026 Furtgo</p></footer>
 <script>//---------------------------------------------------------------------
@@ -2360,6 +2360,9 @@ var qrcode = function() {
 const $=i=>document.getElementById(i),F=[['fn','Vorname','Anna','given-name'],['ln','Nachname','Muster','family-name'],['role','Beruf oder Funktion','Taxifahrerin','organization-title'],['org','Firma','Muster Taxi','organization'],['tel','Telefon','+41 44 555 01 23','tel'],['mail','E-Mail','anna@example.com','email'],['web','Website','https://example.com','url'],['str','Strasse und Nummer','Musterweg 1','street-address'],['zip','PLZ','8000','postal-code'],['city','Ort','Zürich','address-level2'],['land','Land','Schweiz','country-name'],['c','Farbe','#1a1a2e','off']];
 const keys=F.map(f=>f[0]),demo=Object.fromEntries(F.map(f=>[f[0],f[2]]));
 const BASE='https://furtgo.ch/visitenkarte.html',here=location.href.split('#')[0],KEY='furtgo-visitenkarte';
+const TEMU='https://temu.to/k/ezdgbluldhe'; // Affiliate-Link; leer = Werbung ausgeblendet
+// Zählt nur die Art der Nutzung (aufruf, scan, bild, qr, kontakt), nie Angaben von der Karte
+const zaehle=art=>{if(location.hostname==='furtgo.ch')try{navigator.sendBeacon('https://europe-west6-meine-uber-app-a57aa.cloudfunctions.net/visitenkarteZaehler?art='+art)}catch{}};
 let s={d:{...demo},mode:'direct'},old=null,viewing=false;
 qrcode.stringToBytes=t=>[...new TextEncoder().encode(t)];
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2395,14 +2398,16 @@ $('form').addEventListener('input',e=>{s.d[e.target.id.slice(2)]=e.target.value;
 for(const m of['direct','link'])$('m-'+m).addEventListener('change',()=>{s.mode=m;draw();store()});
 $('clear').onclick=()=>{old={...s.d};s.d=clean({c:s.d.c});$('undo').hidden=false;fill();store()};
 $('undo').onclick=()=>{s.d=old;$('undo').hidden=true;fill();store()};
-$('pngqr').onclick=()=>png($('qr')).then(b=>save(file(' QR.png'),b));
-$('pngcard').onclick=async()=>{await document.fonts?.ready;save(file('.png'),await png(cardImg()))};
-$('vcf').onclick=()=>save(file('.vcf'),new Blob([vcard(s.d)],{type:'text/vcard'}));
+$('pngqr').onclick=()=>zaehle('qr')||png($('qr')).then(b=>save(file(' QR.png'),b));
+$('pngcard').onclick=async()=>{zaehle('bild');await document.fonts?.ready;save(file('.png'),await png(cardImg()))};
+$('vcf').onclick=()=>zaehle('kontakt')||save(file('.vcf'),new Blob([vcard(s.d)],{type:'text/vcard'}));
 $('own').onclick=()=>{history.replaceState(null,'',here);start();scrollTo(0,$('edit').offsetTop)};
 function start(){const m=/^#k=([\w-]+)$/.exec(location.hash);viewing=false;
  if(m)try{s={d:clean(dec(m[1])),mode:'link'};viewing=true}catch{say('Dieser Link ist unvollständig. Bitte scanne den Code noch einmal.')}
  if(!viewing){s={d:{...demo},mode:'direct'};let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o)s={d:clean(o.d),mode:o.mode==='link'?'link':'direct'}}
- $('title').textContent=viewing?nm(T(s.d)):'Deine Visitenkarte im QR-Code';$('edit').hidden=$('intro').hidden=viewing;$('own').hidden=!viewing;$('pngcard').hidden=$('pngqr').hidden=viewing;$('vcf').hidden=false;fill()}
+ $('title').textContent=viewing?nm(T(s.d)):'Deine Visitenkarte im QR-Code';$('edit').hidden=$('intro').hidden=viewing;$('own').hidden=!viewing;$('pngcard').hidden=$('pngqr').hidden=viewing;$('vcf').hidden=false;
+ // Werbung nur im Werkzeug, nie auf der gescannten Karte einer Person
+ $('ad').hidden=viewing||!TEMU;if(TEMU)$('temu').href=TEMU;fill()}
 addEventListener('hashchange',()=>start());
-start();
+start();zaehle(viewing?'scan':'aufruf');
 }</script></body></html>
