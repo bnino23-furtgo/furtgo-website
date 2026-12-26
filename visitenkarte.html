@@ -47,7 +47,7 @@ input[type=color]{padding:4px}
 </style>
 <section id="edit" class="band"><div class="in">
 <h2>Deine Angaben</h2>
-<p id="sample">Anna Muster ist ein Beispiel. Leere die Felder und trage deine Angaben ein.</p>
+<p id="sample">Das ist die Karte von Nino von Furtgo. Für deine eigene Karte tippe auf «Felder leeren» und trage deine Angaben ein.</p>
 <div id="form"></div>
 <div class="row"><button id="clear">Felder leeren</button><button id="undo" hidden>Rückgängig</button></div>
 <p id="hint" role="status"></p>
@@ -2355,7 +2355,7 @@ var qrcode = function() {
 }));
 </script>
 <script>{
-const $=i=>document.getElementById(i),F=[['fn','Vorname','Anna','given-name'],['ln','Nachname','Muster','family-name'],['role','Beruf oder Funktion','Taxifahrerin','organization-title'],['org','Firma','Muster Taxi','organization'],['tel','Telefon','+41 44 555 01 23','tel'],['mail','E-Mail','anna@example.com','email'],['web','Website','https://example.com','url'],['str','Strasse und Nummer','Musterweg 1','street-address'],['zip','PLZ','8000','postal-code'],['city','Ort','Zürich','address-level2'],['land','Land','Schweiz','country-name'],['c','Farbe','#1a1a2e','off']];
+const $=i=>document.getElementById(i),F=[['fn','Vorname','Nino','given-name'],['ln','Nachname','','family-name'],['role','Beruf oder Funktion','Taxifahrer','organization-title'],['org','Firma','Bajic Mobility Solutions','organization'],['tel','Telefon','+41 78 315 75 16','tel'],['mail','E-Mail','support.furtgo@gmail.com','email'],['web','Website','https://furtgo.ch','url'],['str','Strasse und Nummer','','street-address'],['zip','PLZ','8645','postal-code'],['city','Ort','Rapperswil-Jona','address-level2'],['land','Land','Schweiz','country-name'],['c','Farbe','#1a2e2c','off']];
 const keys=F.map(f=>f[0]),demo=Object.fromEntries(F.map(f=>[f[0],f[2]]));
 const BASE='https://furtgo.ch/visitenkarte.html',here=location.href.split('#')[0],KEY='furtgo-visitenkarte';
 const TEMU='https://temu.to/k/ezdgbluldhe'; // Affiliate-Link; leer = Werbung ausgeblendet
@@ -2405,7 +2405,9 @@ $('copy').onclick=async()=>{const l=payload();try{await navigator.clipboard.writ
 $('own').onclick=()=>{history.replaceState(null,'',here);start();scrollTo(0,$('edit').offsetTop)};
 function start(){const m=/^#k=([\w-]+)$/.exec(location.hash);viewing=false;
  if(m)try{s={d:clean(dec(m[1]))};viewing=true}catch{say('Dieser Link ist unvollständig. Bitte scanne den Code noch einmal.')}
- if(!viewing){s={d:{...demo}};let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o)s={d:clean(o.d)}}
+ if(!viewing){s={d:{...demo}};let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  // Ohne eigene Karte (leer oder noch das alte Beispiel) erscheint die Karte von Furtgo
+  if(o){const d=clean(o.d);if(nm(T(d))&&!(d.fn==='Anna'&&d.ln==='Muster'))s={d}}}
  $('title').textContent=viewing?nm(T(s.d)):'Deine Visitenkarte im QR-Code';$('edit').hidden=$('intro').hidden=viewing;$('own').hidden=!viewing;$('vcf').hidden=false;
  // Gescannte Karte sieht gleich aus wie im Werkzeug (Werbung und alle Knöpfe)
  $('ad').hidden=!TEMU;if(TEMU)$('temu').href=TEMU;fill()}
