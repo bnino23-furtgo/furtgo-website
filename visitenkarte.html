@@ -25,7 +25,7 @@ footer{background:#16213e;text-align:center;padding:24px 16px;font-size:14px}foo
 #card b{display:block;font-size:clamp(23px,4vw,34px);line-height:1.08;font-weight:800;overflow-wrap:anywhere}
 #card p{margin:6px 0 0;overflow-wrap:anywhere}#lines{margin-top:18px}#card #by{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid #d5dcda;font-size:14px;color:#4d5c59}#by{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px}#by a{color:inherit;font-weight:600}#lines a{color:inherit}
 #qr{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated}
-#top .row{margin-top:22px}#top .main{background:#fff;color:#14211f;border-color:#fff}
+#top .row{margin-top:22px}#top .main{background:#fff;color:#14211f;border-color:#fff}#top #own{background:var(--accent);color:#14211f;border-color:#14211f}
 #intro{margin:-12px 0 24px;font-size:18px}
 #msg{min-height:24px;margin:12px 0 0}
 @media(max-width:520px){#card{grid-template-columns:minmax(0,1fr)}#qr{max-width:270px;margin:auto}}
@@ -39,10 +39,9 @@ footer{background:#16213e;text-align:center;padding:24px 16px;font-size:14px}foo
 </div></section>
 <style>
 #form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin:0 0 20px}
-label{font-weight:600}input:not([type=radio]){display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 12px;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+label{font-weight:600}input{display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 12px;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 input[type=color]{padding:4px}
-fieldset{border:0;padding:0;margin:36px 0 0}legend{font-size:24px;font-weight:600;padding:0;margin-bottom:8px}
-.opt{display:flex;gap:12px;padding:10px 0;font-weight:400;cursor:pointer}.opt input{width:20px;height:20px;margin:2px 0;flex:none;accent-color:var(--accent)}.opt strong{display:block}
+#scan{margin-top:36px}
 #hint{color:var(--accent);margin:8px 0 0}
 @media(max-width:520px){#form{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -51,10 +50,9 @@ fieldset{border:0;padding:0;margin:36px 0 0}legend{font-size:24px;font-weight:60
 <p id="sample">Anna Muster ist ein Beispiel. Leere die Felder und trage deine Angaben ein.</p>
 <div id="form"></div>
 <div class="row"><button id="clear">Felder leeren</button><button id="undo" hidden>Rückgängig</button></div>
-<fieldset><legend>Was passiert beim Scannen?</legend>
-<label class="opt"><input type="radio" name="mode" id="m-direct" value="direct"><span><strong>Kontakt direkt speichern</strong>Das Handy bietet an, den Kontakt zu sichern. Funktioniert ohne Website und ohne Internet.</span></label>
-<label class="opt"><input type="radio" name="mode" id="m-link" value="link"><span><strong>Karte im Browser öffnen</strong>Zeigt die Karte mit «Kontakt speichern» und «Eigene Karte erstellen». Der QR-Code führt auf furtgo.ch und braucht Internet.</span></label>
-<p id="hint" role="status"></p></fieldset>
+<p id="hint" role="status"></p>
+<h2 id="scan">Was passiert beim Scannen?</h2>
+<p>Deine Karte öffnet sich im Browser. Dort kann man mit einem Tippen deinen Kontakt speichern und danach gratis eine eigene Karte erstellen. Zum Scannen braucht es Internet.</p>
 <p>Deine Angaben bleiben in diesem Browser und werden nicht an Furtgo übermittelt. Im QR-Code sind sie aber enthalten: Wer ihn scannt oder fotografiert, kann sie lesen. Nimm nur auf, was du weitergeben willst. Wir zählen nur, wie oft das Werkzeug benutzt wird, ohne deine Angaben.</p>
 </div></section>
 <footer><a href="/hilfe.html">Hilfe</a><a href="/legal.html#impressum">Impressum</a><a href="/legal.html#agb">AGB</a><a href="/legal.html#datenschutz">Datenschutz</a><p>&copy; 2026 Furtgo</p></footer>
@@ -2363,7 +2361,7 @@ const BASE='https://furtgo.ch/visitenkarte.html',here=location.href.split('#')[0
 const TEMU='https://temu.to/k/ezdgbluldhe'; // Affiliate-Link; leer = Werbung ausgeblendet
 // Zählt nur die Art der Nutzung (aufruf, scan, bild, qr, kontakt), nie Angaben von der Karte
 const zaehle=art=>{if(location.hostname==='furtgo.ch')try{navigator.sendBeacon('https://europe-west6-meine-uber-app-a57aa.cloudfunctions.net/visitenkarteZaehler?art='+art)}catch{}};
-let s={d:{...demo},mode:'direct'},old=null,viewing=false;
+let s={d:{...demo}},old=null,viewing=false;
 qrcode.stringToBytes=t=>[...new TextEncoder().encode(t)];
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
@@ -2373,7 +2371,8 @@ const nm=d=>[d.fn,d.ln].filter(Boolean).join(' ')||d.org;
 const site=u=>u&&!/^[a-z]+:/i.test(u)?'https://'+u:u;
 const vcard=x=>{const d=T(x),e=v=>v.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
  return['BEGIN:VCARD','VERSION:3.0',`N:${e(d.ln)};${e(d.fn)};;;`,`FN:${e(nm(d))}`,d.org&&'ORG:'+e(d.org),d.role&&'TITLE:'+e(d.role),d.tel&&'TEL;TYPE=CELL:'+e(d.tel),d.mail&&'EMAIL:'+e(d.mail),d.web&&'URL:'+site(d.web),(d.str||d.zip||d.city||d.land)&&`ADR;TYPE=WORK:;;${e(d.str)};${e(d.city)};;${e(d.zip)};${e(d.land)}`,'END:VCARD'].filter(Boolean).join('\r\n')};
-const payload=()=>s.mode==='link'?BASE+'#k='+enc(T(s.d)):vcard(s.d);
+// Der QR-Code öffnet immer die Karte im Browser. Leere Felder weglassen, damit der Code grob und gut lesbar bleibt
+const payload=()=>BASE+'#k='+enc(Object.fromEntries(Object.entries(T(s.d)).filter(([,v])=>v)));
 function qr(cv,px){const q=qrcode(0,'M');q.addData(payload(),'Byte');q.make();const n=q.getModuleCount(),m=Math.max(1,Math.floor(px/(n+8)));cv.width=cv.height=m*(n+8);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.width);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect((c+4)*m,(r+4)*m,m,m)}
 const lines=d=>[d.tel,d.mail,d.web.replace(/^https?:\/\//,''),d.str,[d.zip,d.city].filter(Boolean).join(' '),d.land].filter(Boolean);
 function draw(){const d=T(s.d);document.documentElement.style.setProperty('--c',s.d.c);{const v=parseInt(s.d.c.slice(1),16);document.documentElement.style.setProperty('--ci',(v>>16)*.299+(v>>8&255)*.587+(v&255)*.114>150?'#14211f':'#fff')}
@@ -2382,7 +2381,7 @@ function draw(){const d=T(s.d);document.documentElement.style.setProperty('--c',
  $('hint').textContent=!nm(d)?'Es fehlt noch ein Name.':'';
  $('sample').hidden=JSON.stringify(s.d)!==JSON.stringify(demo);
  try{qr($('qr'),900)}catch{$('hint').textContent='Zu viel Text für einen QR-Code. Bitte kürze die Angaben.'}}
-function fill(){for(const k of keys)$('f-'+k).value=s.d[k];$('m-'+s.mode).checked=true;draw()}
+function fill(){for(const k of keys)$('f-'+k).value=s.d[k];draw()}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
 const say=t=>$('msg').textContent=t;
 async function save(name,data){try{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);say('')}catch(e){say('Speichern geht hier nicht. Mach stattdessen einen Screenshot.')}}
@@ -2395,16 +2394,15 @@ function cardImg(){const cv=document.createElement('canvas'),W=cv.width=2008,H=c
  const q=document.createElement('canvas');qr(q,840);g.imageSmoothingEnabled=false;g.drawImage(q,W-80-q.width,(H+70-q.height)/2);g.fillStyle='#4d5c59';g.font=`400 38px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;g.textAlign='center';g.fillText('Erstellt mit furtgo.ch',W-80-q.width/2,H-100);return cv}
 $('form').innerHTML=F.map(([k,l,,a])=>`<label>${l}<input id="f-${k}" autocomplete="${a}" maxlength="200" type="${k==='c'?'color':k==='tel'?'tel':k==='mail'?'email':'text'}"></label>`).join('');
 $('form').addEventListener('input',e=>{s.d[e.target.id.slice(2)]=e.target.value;old=null;$('undo').hidden=true;draw();store()});
-for(const m of['direct','link'])$('m-'+m).addEventListener('change',()=>{s.mode=m;draw();store()});
 $('clear').onclick=()=>{old={...s.d};s.d=clean({c:s.d.c});$('undo').hidden=false;fill();store()};
 $('undo').onclick=()=>{s.d=old;$('undo').hidden=true;fill();store()};
 $('pngqr').onclick=()=>zaehle('qr')||png($('qr')).then(b=>save(file(' QR.png'),b));
 $('pngcard').onclick=async()=>{zaehle('bild');await document.fonts?.ready;save(file('.png'),await png(cardImg()))};
-$('vcf').onclick=()=>zaehle('kontakt')||save(file('.vcf'),new Blob([vcard(s.d)],{type:'text/vcard'}));
+$('vcf').onclick=async()=>{zaehle('kontakt');await save(file('.vcf'),new Blob([vcard(s.d)],{type:'text/vcard'}));if(viewing&&!$('msg').textContent)say('Öffne die Datei, falls das Handy den Kontakt nicht von selbst anzeigt. Möchtest du auch so eine Karte? Tippe auf «Eigene Karte erstellen».')};
 $('own').onclick=()=>{history.replaceState(null,'',here);start();scrollTo(0,$('edit').offsetTop)};
 function start(){const m=/^#k=([\w-]+)$/.exec(location.hash);viewing=false;
- if(m)try{s={d:clean(dec(m[1])),mode:'link'};viewing=true}catch{say('Dieser Link ist unvollständig. Bitte scanne den Code noch einmal.')}
- if(!viewing){s={d:{...demo},mode:'direct'};let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o)s={d:clean(o.d),mode:o.mode==='link'?'link':'direct'}}
+ if(m)try{s={d:clean(dec(m[1]))};viewing=true}catch{say('Dieser Link ist unvollständig. Bitte scanne den Code noch einmal.')}
+ if(!viewing){s={d:{...demo}};let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o)s={d:clean(o.d)}}
  $('title').textContent=viewing?nm(T(s.d)):'Deine Visitenkarte im QR-Code';$('edit').hidden=$('intro').hidden=viewing;$('own').hidden=!viewing;$('pngcard').hidden=$('pngqr').hidden=viewing;$('vcf').hidden=false;
  // Werbung nur im Werkzeug, nie auf der gescannten Karte einer Person
  $('ad').hidden=viewing||!TEMU;if(TEMU)$('temu').href=TEMU;fill()}
