@@ -19,12 +19,12 @@ footer{background:#16213e;text-align:center;padding:24px 16px;font-size:14px}foo
 </style></head><body>
 <header><div class="in"><a class="logo" href="/"><img src="/assets/furtgo-logo.png" alt="">Furtgo</a><a href="/">Zur Startseite</a></div></header>
 <style>
-#top{background:var(--c);color:var(--ci,#fff)}
+#top{background:var(--bg);color:#fff}
 #top :focus-visible{outline-color:currentColor}
-#card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:20px;align-items:center;background:#fff;color:#14211f;border-radius:12px;padding:clamp(18px,3vw,32px);max-width:680px;box-shadow:0 18px 40px #0005}
+#card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:20px;align-items:center;background:var(--c);color:var(--ci,#fff);border:1px solid #ffffff59;border-radius:12px;padding:clamp(18px,3vw,32px);max-width:680px;box-shadow:0 18px 40px #0005}
 #card b{display:block;font-size:clamp(23px,4vw,34px);line-height:1.08;font-weight:800;overflow-wrap:anywhere}
-#card p{margin:6px 0 0;overflow-wrap:anywhere}#lines{margin-top:18px}#card #by{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid #d5dcda;font-size:14px;color:#4d5c59}#by{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px}#by a{color:inherit;font-weight:600}#lines a{color:inherit}
-#qr{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated}
+#card p{margin:6px 0 0;overflow-wrap:anywhere}#lines{margin-top:18px}#card #by{grid-column:1/-1;margin:0;padding-top:12px;border-top:1px solid;font-size:14px}#by{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px}#by a{color:inherit;font-weight:600}#lines a{color:inherit}
+#card :focus-visible{outline-color:currentColor}#qr{width:100%;aspect-ratio:1;display:block;border-radius:8px;image-rendering:pixelated}
 #top .row{margin-top:22px}#top .main{background:#fff;color:#14211f;border-color:#fff}#top #own{background:var(--accent);color:#14211f;border-color:#14211f}
 #intro{margin:-12px 0 24px;font-size:18px}
 #msg{min-height:24px;margin:12px 0 0;overflow-wrap:anywhere}
@@ -2355,7 +2355,7 @@ var qrcode = function() {
 }));
 </script>
 <script>{
-const $=i=>document.getElementById(i),F=[['fn','Vorname','Nino','given-name'],['ln','Nachname','','family-name'],['role','Beruf oder Funktion','Taxifahrer','organization-title'],['org','Firma','Bajic Mobility Solutions','organization'],['tel','Telefon','+41 78 315 75 16','tel'],['mail','E-Mail','support.furtgo@gmail.com','email'],['web','Website','https://furtgo.ch','url'],['str','Strasse und Nummer','','street-address'],['zip','PLZ','8645','postal-code'],['city','Ort','Rapperswil-Jona','address-level2'],['land','Land','Schweiz','country-name'],['c','Farbe','#1a2e2c','off']];
+const $=i=>document.getElementById(i),F=[['fn','Vorname','Nino','given-name'],['ln','Nachname','','family-name'],['role','Beruf oder Funktion','Taxifahrer','organization-title'],['org','Firma','Bajic Mobility Solutions','organization'],['tel','Telefon','+41 78 315 75 16','tel'],['mail','E-Mail','support.furtgo@gmail.com','email'],['web','Website','https://furtgo.ch','url'],['str','Strasse und Nummer','','street-address'],['zip','PLZ','8645','postal-code'],['city','Ort','Rapperswil-Jona','address-level2'],['land','Land','Schweiz','country-name'],['c','Farbe der Karte','#16213e','off']];
 const keys=F.map(f=>f[0]),demo=Object.fromEntries(F.map(f=>[f[0],f[2]]));
 const BASE='https://furtgo.ch/visitenkarte.html',here=location.href.split('#')[0],KEY='furtgo-visitenkarte';
 const TEMU='https://temu.to/k/ezdgbluldhe'; // Affiliate-Link; leer = Werbung ausgeblendet
@@ -2375,7 +2375,9 @@ const vcard=x=>{const d=T(x),e=v=>v.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n'
 const payload=()=>BASE+'#k='+enc(Object.fromEntries(Object.entries(T(s.d)).filter(([,v])=>v)));
 function qr(cv,px,txt=payload()){const q=qrcode(0,'M');q.addData(txt,'Byte');q.make();const n=q.getModuleCount(),m=Math.max(1,Math.floor(px/(n+8)));cv.width=cv.height=m*(n+8);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.width);g.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect((c+4)*m,(r+4)*m,m,m)}
 const lines=d=>[d.tel,d.mail,d.web.replace(/^https?:\/\//,''),d.str,[d.zip,d.city].filter(Boolean).join(' '),d.land].filter(Boolean);
-function draw(){const d=T(s.d);document.documentElement.style.setProperty('--c',s.d.c);{const v=parseInt(s.d.c.slice(1),16);document.documentElement.style.setProperty('--ci',(v>>16)*.299+(v>>8&255)*.587+(v&255)*.114>150?'#14211f':'#fff')}
+// Schriftfarbe mit dem besseren Kontrast zur gewählten Kartenfarbe
+const ink=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.207?'#14211f':'#fff'};
+function draw(){const d=T(s.d);document.documentElement.style.setProperty('--c',s.d.c);document.documentElement.style.setProperty('--ci',ink(s.d.c));
  $('name').textContent=nm(d)||'Dein Name';$('job').textContent=[d.role,d.org!==nm(d)&&d.org].filter(Boolean).join(', ');
  $('lines').replaceChildren(...lines(d).map(t=>{const p=document.createElement('p'),h=t===d.tel?'tel:'+t.replace(/[^+\d]/g,''):t===d.mail?'mailto:'+t:/^https?:\/\//.test(site(d.web))&&t===d.web.replace(/^https?:\/\//,'')?site(d.web):'';if(h){const a=document.createElement('a');a.href=h;a.textContent=t;p.append(a)}else p.textContent=t;return p}));
  $('mine').href=payload();$('hint').textContent=!nm(d)?'Es fehlt noch ein Name.':'';
@@ -2387,13 +2389,13 @@ const say=t=>$('msg').textContent=t;
 async function save(name,data){try{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);say('')}catch(e){say('Speichern geht hier nicht. Mach stattdessen einen Screenshot.')}}
 const png=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
 const file=x=>'Visitenkarte '+(nm(T(s.d)).replace(/[^\p{L}\d ]/gu,'')||'QR')+x;
-function cardImg(){const cv=document.createElement('canvas'),W=cv.width=2008,H=cv.height=1300,g=cv.getContext('2d'),d=T(s.d),w=930;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=s.d.c;g.fillRect(0,0,W,70);
+function cardImg(){const cv=document.createElement('canvas'),W=cv.width=2008,H=cv.height=1300,g=cv.getContext('2d'),d=T(s.d),w=930;g.fillStyle=s.d.c;g.fillRect(0,0,W,H);
  const text=(t,z,b,y)=>{do g.font=`${b} ${z}px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;while(g.measureText(t).width>w&&--z>24);g.fillText(t,100,y)};
- g.fillStyle='#14211f';text(nm(d),100,800,270);let y=350;for(const t of[d.role,d.org!==nm(d)&&d.org].filter(Boolean)){text(t,50,600,y);y+=66}
+ g.fillStyle=ink(s.d.c);text(nm(d),100,800,200);let y=280;for(const t of[d.role,d.org!==nm(d)&&d.org].filter(Boolean)){text(t,50,600,y);y+=66}
  const l=lines(d);y=H-100-(l.length-1)*70;for(const t of l){text(t,46,400,y);y+=70}
- const q=document.createElement('canvas');qr(q,840);g.imageSmoothingEnabled=false;g.drawImage(q,W-80-q.width,(H+70-q.height)/2);g.fillStyle='#4d5c59';g.font=`400 38px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;g.textAlign='center';g.fillText('Erstellt mit furtgo.ch',W-80-q.width/2,H-100);
+ const q=document.createElement('canvas');qr(q,840);g.imageSmoothingEnabled=false;g.drawImage(q,W-80-q.width,(H-60-q.height)/2);g.font=`400 38px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;g.textAlign='center';g.fillText('Erstellt mit furtgo.ch',W-80-q.width/2,H-100);
  // Kleiner Werbe-QR links zwischen Name und Kontaktzeilen, mit Abstand zum grossen Code
- if(TEMU){const a=document.createElement('canvas');qr(a,300,TEMU);g.drawImage(a,68,466);g.textAlign='left';const x=68+a.width+6,y=466+a.height/2;g.font=`400 32px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;g.fillText('Werbung',x,y-12);g.font=`600 40px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;g.fillText('Gutschein Temu',x,y+36)}
+ if(TEMU){const a=document.createElement('canvas');qr(a,300,TEMU);g.drawImage(a,100,466);g.textAlign='left';const x=100+a.width+24,y=466+a.height/2;g.font=`400 32px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;g.fillText('Werbung',x,y-12);g.font=`600 40px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif`;g.fillText('Gutschein Temu',x,y+36)}
  return cv}
 $('form').innerHTML=F.map(([k,l,,a])=>`<label>${l}<input id="f-${k}" autocomplete="${a}" maxlength="200" type="${k==='c'?'color':k==='tel'?'tel':k==='mail'?'email':'text'}"></label>`).join('');
 $('form').addEventListener('input',e=>{s.d[e.target.id.slice(2)]=e.target.value;old=null;$('undo').hidden=true;draw();store()});
